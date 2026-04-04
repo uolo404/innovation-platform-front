@@ -19,5 +19,14 @@ export default [
       title: '注册',
       requiresAuth: false
     }
+  },
+  {
+    path: '/cas-callback',
+    name: 'CasCallback',
+    component: () => import('@/views/auth/CasCallback.vue'),
+    meta: {
+      title: 'CAS登录回调',
+      requiresAuth: false
+    }
   }
 ]

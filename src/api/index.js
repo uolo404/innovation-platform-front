@@ -47,8 +47,10 @@ api.interceptors.response.use(
     return response
   },
   error => {
+    console.error('API错误:', error)
     if (error.response) {
       const { status, data } = error.response
+      console.error('响应状态:', status, '响应数据:', data)
       if (status === 401) {
         const userStore = useUserStore()
         userStore.logout()
@@ -58,8 +60,12 @@ api.interceptors.response.use(
         const msg = data?.message || (status === 403 ? '无权限访问' : status === 404 ? '接口不存在' : status === 500 ? '服务器错误' : '请求失败')
         ElMessage.error(msg)
       }
-    } else {
+    } else if (error.request) {
+      console.error('请求已发送但无响应:', error.request)
       ElMessage.error(error.code === 'ECONNABORTED' ? '请求超时，请检查网络' : '网络错误，请确保后端服务已启动(端口8080)')
+    } else {
+      console.error('请求配置错误:', error.message)
+      ElMessage.error('系统繁忙，请稍后重试')
     }
     return Promise.reject(error)
   }

@@ -53,6 +53,19 @@
                 <span v-else>登录中...</span>
               </el-button>
             </el-form-item>
+
+            <!-- CAS统一身份认证登录 -->
+            <el-form-item v-if="casEnabled">
+              <el-divider>或</el-divider>
+              <el-button
+                size="large"
+                class="cas-login-btn"
+                @click="handleCasLogin"
+              >
+                <span>统一身份认证登录</span>
+              </el-button>
+            </el-form-item>
+
             <div class="form-footer">
               <span>还没有账号？</span>
               <el-link type="primary" @click="goToRegister">立即注册</el-link>
@@ -65,17 +78,20 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, reactive, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { User, Lock } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
+import { getCasStatus, casLogin } from '@/api/modules/auth'
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 
 const loginFormRef = ref(null)
 const loading = ref(false)
+const casEnabled = ref(false)
 
 const loginForm = reactive({
   username: '',
@@ -92,9 +108,19 @@ const loginRules = {
   ]
 }
 
+// 检查CAS功能状态
+onMounted(async () => {
+  try {
+    const res = await getCasStatus()
+    casEnabled.value = res.enabled
+  } catch (error) {
+    console.error('获取CAS状态失败:', error)
+  }
+})
+
 const handleLogin = async () => {
   if (!loginFormRef.value) return
-  
+
   await loginFormRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true
@@ -109,6 +135,10 @@ const handleLogin = async () => {
       }
     }
   })
+}
+
+const handleCasLogin = () => {
+  casLogin()
 }
 
 const goToRegister = () => {
@@ -304,6 +334,29 @@ const goToRegister = () => {
 }
 
 .login-btn:active {
+  transform: translateY(0);
+}
+
+.cas-login-btn {
+  width: 100%;
+  height: 50px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 12px;
+  background: #fff;
+  border: 2px solid #1890ff;
+  color: #1890ff;
+  letter-spacing: 2px;
+  transition: all 0.3s ease;
+}
+
+.cas-login-btn:hover {
+  background: #f0f9ff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(24, 144, 255, 0.2);
+}
+
+.cas-login-btn:active {
   transform: translateY(0);
 }
 

@@ -48,6 +48,14 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
+  function setTokenValue(tokenValue) {
+    token.value = tokenValue
+    // 同步更新到 localStorage
+    if (tokenValue) {
+      setToken(tokenValue)
+    }
+  }
+
   /**
    * 从 localStorage 同步恢复状态
    * 用于在应用启动时或需要时恢复用户状态
@@ -73,6 +81,7 @@ export const useUserStore = defineStore('user', () => {
     register,
     logout,
     setUser,
+    setToken: setTokenValue,
     restoreFromStorage
   }
 })

@@ -40,3 +40,40 @@ export function refreshToken() {
 export function getCurrentUser() {
   return handleResponse(get('/users/me'))
 }
+
+/**
+ * 获取CAS功能状态
+ */
+export function getCasStatus() {
+  return handleResponse(get('/auth/cas/status'))
+}
+
+/**
+ * CAS登录（重定向到CAS服务器）
+ */
+export function casLogin() {
+  window.location.href = '/api/auth/cas/login'
+}
+
+/**
+ * CAS回调验证ticket
+ */
+export function casValidate(ticket) {
+  return handleResponse(get('/auth/cas/validate', { ticket }))
+}
+
+/**
+ * 合并本地账号
+ */
+export function casMergeAccount(casUid, realName, password) {
+  return handleResponse(post('/auth/cas/merge-with-name', null, {
+    params: { casUid, realName, password }
+  }))
+}
+
+/**
+ * 完善用户资料
+ */
+export function casCompleteProfile(profileData) {
+  return handleResponse(post('/auth/cas/complete-profile', profileData))
+}
